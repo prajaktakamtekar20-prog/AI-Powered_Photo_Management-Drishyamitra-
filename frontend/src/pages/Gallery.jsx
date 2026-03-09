@@ -8,7 +8,7 @@ function formatSize(bytes) {
   return `${(kb / 1024).toFixed(2)} MB`;
 }
 
-function FaceModal({ open, onClose, file }) {
+function FaceModal({ open, onClose, file, totalLabeled }) {
   const [name, setName] = useState('');
   if (!open) return null;
   async function onLabel() {
@@ -29,12 +29,14 @@ function FaceModal({ open, onClose, file }) {
           <button className="modal-x" onClick={() => onClose(null)}>✕</button>
         </div>
         <div className="modal-body">
-          {file?.url ? (
-            <img className="face-img" src={file.url} alt={file.name} />
-          ) : (
-            <div className="face-box" />
-          )}
-          <div className="muted" style={{ textAlign: 'center', marginTop: 8 }}>Face 1 of 1</div>
+          <div className="face-img-container">
+            {file?.url ? (
+              <img className="face-img" src={file.url} alt={file.name} />
+            ) : (
+              <div className="face-box" />
+            )}
+          </div>
+          <div className="modal-info-text">Face 1 of 1</div>
           <input
             className="input"
             placeholder="Enter person's name..."
@@ -43,9 +45,9 @@ function FaceModal({ open, onClose, file }) {
           />
           <div className="modal-actions">
             <button className="btn btn-primary" onClick={onLabel} disabled={!name.trim()}>Label</button>
-            <button className="btn btn-secondary" onClick={() => onClose({ skip: true })}>Skip</button>
+            <button className="btn btn-skip" onClick={() => onClose({ skip: true })}>Skip</button>
           </div>
-          <div className="muted" style={{ textAlign: 'center' }}>0 faces labeled so far</div>
+          <div className="modal-footer-text">{totalLabeled || 0} faces labeled so far</div>
         </div>
       </div>
     </div>
@@ -211,7 +213,12 @@ export default function Gallery() {
         </div>
       ) : null}
 
-      <FaceModal open={showModal} file={selected} onClose={(res) => { setShowModal(false); if (res && res.labeled) { refresh(); } }} />
+      <FaceModal 
+        open={showModal} 
+        file={selected} 
+        totalLabeled={files.filter(f => f.label).length}
+        onClose={(res) => { setShowModal(false); if (res && res.labeled) { refresh(); } }} 
+      />
     </div>
   );
 }
