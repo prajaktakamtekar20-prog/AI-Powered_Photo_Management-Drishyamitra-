@@ -5,3 +5,4 @@ __pycache__/
 uploads/
 .pytest_cache/
 venv_new/
+backend/uploads/user.json
